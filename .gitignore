@@ -1,0 +1,10 @@
+scratch/
+.cursor/
+.DS_Store
+.gradle/
+build/
+**/build/
+.idea/
+local.properties
+*.iml
+
