@@ -1,10 +1,30 @@
 package icu.enduragent.android
 
+import icu.enduragent.coach.AbsentStarterMint
 import icu.enduragent.coach.ChatID
 import icu.enduragent.coach.CivilDate
+import icu.enduragent.coach.Clock
+import icu.enduragent.coach.Coach
+import icu.enduragent.coach.CreditsPort
 import icu.enduragent.coach.DeviceID
+import icu.enduragent.coach.FakeModelTransport
+import icu.enduragent.coach.FixtureCreditsPort
+import icu.enduragent.coach.InMemoryRecordLog
+import icu.enduragent.coach.IntervalsApiKey
+import icu.enduragent.coach.IntervalsClient
+import icu.enduragent.coach.IntervalsRestClient
+import icu.enduragent.coach.LanguagePreference
+import icu.enduragent.coach.MemorySecretStore
+import icu.enduragent.coach.ModelTransport
+import icu.enduragent.coach.OpenRouterKey
+import icu.enduragent.coach.OpenRouterTransport
+import icu.enduragent.coach.RecordLog
+import icu.enduragent.coach.SecretStore
 import icu.enduragent.coach.SlashCommand
 import icu.enduragent.coach.StarterMint
+import icu.enduragent.coach.SystemClock
+import icu.enduragent.coach.UnconnectedIntervalsClient
+import okhttp3.OkHttpClient
 
 sealed interface ShellIntent {
     data object ContinueNotice : ShellIntent
@@ -68,4 +88,58 @@ data class PhoneGraph(
     val chatIndex: ChatIndex,
     val starterMint: StarterMint,
     val persistSession: Boolean = true,
-)
+    val credits: CreditsPort = FixtureCreditsPort(),
+    val clock: Clock = SystemClock(),
+    val records: RecordLog = InMemoryRecordLog(),
+    val secrets: SecretStore = MemorySecretStore(),
+    var intervals: IntervalsClient = UnconnectedIntervalsClient(),
+    var transport: ModelTransport = FakeModelTransport(),
+    val newIntervals: (IntervalsApiKey) -> IntervalsClient = { UnconnectedIntervalsClient() },
+) {
+    var coach: Coach = Coach.cycling(
+        transport,
+        intervals,
+        records,
+        clock,
+        LanguagePreference("en", null),
+    )
+        private set
+
+    fun rebuildCoach() {
+        coach = Coach.cycling(
+            transport,
+            intervals,
+            records,
+            clock,
+            LanguagePreference("en", null),
+        )
+    }
+}
+
+fun livePhoneGraph(
+    session: SessionStore = MemorySessionStore(),
+    starterMint: StarterMint = AbsentStarterMint(),
+    openRouter: OpenRouterKey? = null,
+): PhoneGraph {
+    val http = OkHttpClient()
+    val clock = SystemClock()
+    val secrets = MemorySecretStore()
+    if (openRouter != null && openRouter.secret.isNotEmpty()) {
+        secrets.storeOpenRouterKey(openRouter)
+    }
+    val storedIntervals = secrets.intervalsApiKey()
+    return PhoneGraph(
+        session = session,
+        chatIndex = ChatIndex(),
+        starterMint = starterMint,
+        clock = clock,
+        secrets = secrets,
+        intervals = storedIntervals?.let { IntervalsRestClient(it, clock, http) }
+            ?: UnconnectedIntervalsClient(),
+        transport = OpenRouterTransport(
+            apiKey = secrets.openRouterKey() ?: OpenRouterKey(""),
+            http = http,
+        ),
+        newIntervals = { IntervalsRestClient(it, clock, http) },
+    )
+}

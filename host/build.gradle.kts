@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm")
+    alias(libs.plugins.kotlin.jvm)
 }
 
 kotlin {
@@ -8,7 +8,8 @@ kotlin {
 
 dependencies {
     implementation(project(":coach"))
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.okhttp)
     testImplementation(kotlin("test"))
 }
 

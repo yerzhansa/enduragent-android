@@ -2,6 +2,7 @@ scratch/
 .cursor/
 .DS_Store
 .gradle/
+.kotlin/
 build/
 **/build/
 .idea/

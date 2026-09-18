@@ -51,7 +51,14 @@ class FixtureStarterMint(
 }
 
 class FixtureCreditsPort(
-    private val catalog: PackCatalog = PackCatalog(false, CreditScale(100), emptyList()),
+    private val catalog: PackCatalog = PackCatalog(
+        purchasesEnabled = false,
+        scale = CreditScale(100),
+        packs = listOf(
+            CreditPack("icu.enduragent.credits.small", Credits(500)),
+            CreditPack("icu.enduragent.credits.large", Credits(2000)),
+        ),
+    ),
     private val held: CreditBalance = CreditBalance(Credits(200)),
 ) : CreditsPort {
     override suspend fun catalog(): PackCatalog = catalog

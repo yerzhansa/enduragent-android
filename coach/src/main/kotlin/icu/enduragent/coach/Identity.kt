@@ -61,6 +61,11 @@ value class CivilDate private constructor(val raw: String) : Comparable<CivilDat
 
     override fun toString(): String = raw
 
+    fun adding(days: Int): CivilDate {
+        val shifted = java.time.LocalDate.parse(raw).plusDays(days.toLong())
+        return parse(shifted.toString())!!
+    }
+
     companion object {
         private val pattern = Regex("""^\d{4}-\d{2}-\d{2}$""")
 

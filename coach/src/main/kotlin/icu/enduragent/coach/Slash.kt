@@ -7,7 +7,11 @@ enum class SlashCommand(val token: String) {
     Plan("/plan"),
     Language("/language");
 
+    val startsModelTurn: Boolean
+        get() = this == Review || this == Status || this == Workout
+
     companion object {
+        val all: List<SlashCommand> = entries
         val visible: List<SlashCommand> = entries.filter { it != Plan }
     }
 }
