@@ -2,9 +2,11 @@ package icu.enduragent.android
 
 import icu.enduragent.coach.AbsentStarterMint
 import icu.enduragent.coach.ChatID
+import icu.enduragent.coach.Credits
 import icu.enduragent.coach.FakeIntervalsClient
 import icu.enduragent.coach.FakeModelTransport
 import icu.enduragent.coach.GrantAbsence
+import icu.enduragent.coach.MemorySecretStore
 import icu.enduragent.coach.Nonce
 import icu.enduragent.coach.OpenRouterKey
 import icu.enduragent.coach.OpenRouterTransport
@@ -79,6 +81,37 @@ class ShellPolicyTest {
         assertEquals(ShellRoute.Chat, s.state().route)
         assertTrue(s.state().chat.transcript.isEmpty())
         assertIs<ChatDock.Composer>(s.state().chat.dock)
+    }
+
+    @Test
+    fun thrownAttestorStillAllowsStartChatting() {
+        val secrets = MemorySecretStore()
+        val s = Shell(
+            PhoneGraph(
+                session = MemorySessionStore(),
+                chatIndex = ChatIndex(),
+                starterMint = IntegrityStarterMint(
+                    attestor = CountingAttestor(fail = true),
+                    grants = ScriptedGrants(
+                        IntegrityGrantResult.Minted(OpenRouterKey("unused"), Credits(200)),
+                    ),
+                    secrets = secrets,
+                    attempts = MemoryGrantAttemptStore(),
+                ),
+                persistSession = false,
+                secrets = secrets,
+            ),
+        )
+        s.dispatch(ShellIntent.ContinueNotice)
+        s.dispatch(ShellIntent.SkipConnect)
+        s.dispatch(ShellIntent.LoadStarter)
+        val grant = s.state().starter.grant
+        assertIs<StarterGrant.Unavailable>(grant)
+        assertEquals(GrantAbsence.PlayIntegrityUnavailable, grant.reason)
+        assertTrue(s.state().starter.resolved)
+        s.dispatch(ShellIntent.StartChatting)
+        assertEquals(ShellRoute.Chat, s.state().route)
+        assertNull(secrets.openRouterKey())
     }
 
     @Test
@@ -197,6 +230,16 @@ class ShellPolicyTest {
     fun livePhoneGraphLeavesOpenRouterUnsetWithoutSeed() {
         val graph = livePhoneGraph()
         assertNull(graph.secrets.openRouterKey())
+        assertIs<OpenRouterTransport>(graph.transport)
+    }
+
+    @Test
+    fun livePhoneGraphBearerReadsKeyStoredAfterBuild() {
+        val secrets = MemorySecretStore()
+        val graph = livePhoneGraph(secrets = secrets)
+        assertNull(graph.secrets.openRouterKey())
+        secrets.storeOpenRouterKey(OpenRouterKey("minted-after-graph"))
+        assertEquals("minted-after-graph", graph.secrets.openRouterKey()?.secret)
         assertIs<OpenRouterTransport>(graph.transport)
     }
 

@@ -142,7 +142,7 @@ iOS `ChatView` is unstyled `Text`, Form connect, GroupBox confirm with composer 
 
 ### Where Things Live
 
-**iOS host** (`enduragent-ios/apps/ios/Enduragent/`)
+**iOS host** (`ios/apps/ios/Enduragent/`)
 
 - `App/ShellModel.swift` — routes, onboarding, send, confirm, credits load, session
 - `App/AppServices.swift` — `ShellRoute`, live vs fixture wiring
@@ -163,14 +163,14 @@ iOS `ChatView` is unstyled `Text`, Form connect, GroupBox confirm with composer 
 - `Records/` — `SwiftDataRecordLog`, CloudKit synced vs device-local
 - `View/ViewSeam.swift` — seam + stub `CoachViewModel`
 
-**Credits worker** (`enduragent-backend/apps/credits-worker/`)
+**Credits worker** (`backend/apps/credits-worker/`)
 
 - `src/app.ts` — HTTP routes (intervals token 404)
 - `src/athlete-session.ts` — grant / claim / recover durable object
 - `src/apple.ts` — DeviceCheck + App Store
 - `wrangler.jsonc` env `testflight` → `enduragent-credits-testflight`
 
-**Android repo today** (`enduragent-android/`)
+**Android repo today** (`android/`)
 
 - Empty product code. Throwaway `scratch/coach-shell/` HTML + README (visual lock only).
 - A prior investigation nominated Kotlin, Compose, Material 3, Navigation 3, single Activity, UDF/ViewModel/StateFlow, AGP 9, Compose BOM 2026.08, compileSdk 37. Nothing in this repo implements that yet.

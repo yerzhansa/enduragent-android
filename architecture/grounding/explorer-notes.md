@@ -4,7 +4,7 @@ Question: How does Enduragent's iPhone coach shell work, and how do credits-work
 
 Explorers: iOS journey [d8d22454](d8d22454-59c3-48d0-b832-f9a19fef1e44), chat/confirm [33b877fe](33b877fe-d6ac-4e6d-aae6-8fac2c5035f2), worker/HTTP [bb563e70](bb563e70-8e69-4f31-bdd7-3f29d2a4c9ed).
 
-Trees: `/Users/yerzhansagyt/projects/enduragent-ios`, `/Users/yerzhansagyt/projects/enduragent-backend/apps/credits-worker`, `/Users/yerzhansagyt/projects/enduragent-android/scratch/coach-shell`.
+Trees: `/Users/yerzhansagyt/projects/enduragent/ios`, `/Users/yerzhansagyt/projects/enduragent/backend/apps/credits-worker`, `/Users/yerzhansagyt/projects/enduragent/android/scratch/coach-shell`.
 
 ## Product to match (iOS TestFlight v0.1.0)
 

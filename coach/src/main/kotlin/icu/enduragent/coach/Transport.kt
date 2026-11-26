@@ -50,16 +50,21 @@ data class ProviderAuthError(val statusCode: Int, val body: String) :
 data class OpenRouterHTTPError(val statusCode: Int, val body: String) :
     RuntimeException("openrouter http $statusCode")
 
+fun interface ChatBearer {
+    fun current(): OpenRouterKey
+}
+
 class OpenRouterTransport(
-    private val apiKey: OpenRouterKey,
+    private val bearer: ChatBearer,
     private val model: String = DEFAULT_MODEL,
     private val http: OkHttpClient,
     private val baseUrl: HttpUrl = DEFAULT_BASE,
 ) : ModelTransport {
     override fun stream(prompt: TurnPrompt): Flow<TransportEvent> = flow {
+        val key = bearer.current()
         val request = Request.Builder()
             .url(baseUrl.newBuilder().addPathSegment("chat").addPathSegment("completions").build())
-            .header("Authorization", "Bearer ${apiKey.secret}")
+            .header("Authorization", "Bearer ${key.secret}")
             .header("Content-Type", "application/json")
             .post(openRouterBody(model, prompt).toRequestBody(JSON_MEDIA))
             .build()

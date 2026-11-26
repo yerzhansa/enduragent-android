@@ -9,7 +9,7 @@ value class DeviceID(val raw: String) {
     }
 }
 
-/** Worker athlete UUID. Not DeviceID. Not intervals "0". Unused on the wire until a Play Integrity route exists. */
+/** Worker athlete UUID. Not DeviceID. Not intervals "0". Sent as athleteId on POST /integrity-grant. */
 @JvmInline
 value class CreditsAthleteId(val uuid: UUID) {
     fun lowercased(): String = uuid.toString().lowercase()

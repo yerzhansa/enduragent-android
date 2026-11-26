@@ -10,7 +10,9 @@ dependencies {
     implementation(project(":coach"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(kotlin("test"))
+    testImplementation(libs.okhttp.mockwebserver)
 }
 
 tasks.test {

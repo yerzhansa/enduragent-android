@@ -32,6 +32,11 @@ object Chrome {
     const val NEW_CHAT: String = "New chat"
     const val HELLO: String = "Hello."
 
+    const val STARTER_READY: String = "Starter credits ready"
+    const val STARTER_ALREADY_USED: String = "This device already used its starter credits."
+
     fun hello(first: String?): String = if (first.isNullOrEmpty()) HELLO else "Hello, $first."
     fun done(summary: String): String = "Done — $summary."
+    fun starterCredits(units: Int): String = "$units credits"
+    fun starterAdded(units: Int): String = "Added $units credits"
 }

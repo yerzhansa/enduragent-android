@@ -30,7 +30,7 @@ class OpenRouterTransportTest {
                     .callTimeout(5, TimeUnit.SECONDS)
                     .build()
                 val transport = OpenRouterTransport(
-                    apiKey = OpenRouterKey("test-key"),
+                    bearer = ChatBearer { OpenRouterKey("test-key") },
                     http = http,
                     baseUrl = server.url("/api/v1/"),
                 )
@@ -53,6 +53,43 @@ class OpenRouterTransportTest {
                 }
                 assertEquals(listOf("Your week ", "looked strong, Ada."), text)
                 assertIs<TransportEvent.Finished>(events.last())
+            }
+        }
+    }
+
+    @Test
+    fun authorizationFollowsKeyStoredAfterConstruction() {
+        runBlocking {
+            val secrets = MemorySecretStore()
+            val sse = javaClass.classLoader.getResourceAsStream("openrouter-text-usage.sse")!!
+                .bufferedReader()
+                .readText()
+            MockWebServer().use { server ->
+                server.enqueue(
+                    MockResponse()
+                        .setResponseCode(200)
+                        .setHeader("Content-Type", "text/event-stream")
+                        .setBody(sse),
+                )
+                val http = OkHttpClient.Builder()
+                    .callTimeout(5, TimeUnit.SECONDS)
+                    .build()
+                val transport = OpenRouterTransport(
+                    bearer = ChatBearer { secrets.openRouterKey() ?: OpenRouterKey("") },
+                    http = http,
+                    baseUrl = server.url("/api/v1/"),
+                )
+                secrets.storeOpenRouterKey(OpenRouterKey("minted-after-graph"))
+                transport.stream(
+                    TurnPrompt(
+                        messages = listOf(ChatMessage(Role.User, "How did the week look?")),
+                        systemPrefix = "",
+                        gatedCalendarTools = false,
+                        deadline = 5.seconds,
+                    ),
+                ).toList()
+                val recorded = server.takeRequest()
+                assertEquals("Bearer minted-after-graph", recorded.getHeader("Authorization"))
             }
         }
     }

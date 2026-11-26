@@ -5,7 +5,7 @@ Matches `rationale.md` usage: `:app` collects `ShellViewModel.state` and calls `
 Bodies are `throw NotImplementedError()` or `TODO("pseudocode")`. Wire, Apple, StoreKit, DeviceCheck, CloudKit types do not appear on these public signatures.
 
 ```
-enduragent-android/
+android/
   settings.gradle.kts          include(":coach", ":app")
   gradle/libs.versions.toml    AGP 9, Compose BOM 2026.08, compileSdk 37, Kotlin 2.2+
   coach/                       kotlin("jvm") 21

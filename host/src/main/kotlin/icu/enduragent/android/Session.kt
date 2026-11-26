@@ -1,6 +1,7 @@
 package icu.enduragent.android
 
 import icu.enduragent.coach.AbsentStarterMint
+import icu.enduragent.coach.ChatBearer
 import icu.enduragent.coach.ChatID
 import icu.enduragent.coach.CivilDate
 import icu.enduragent.coach.Clock
@@ -119,11 +120,11 @@ data class PhoneGraph(
 fun livePhoneGraph(
     session: SessionStore = MemorySessionStore(),
     starterMint: StarterMint = AbsentStarterMint(),
+    secrets: SecretStore = MemorySecretStore(),
     openRouter: OpenRouterKey? = null,
 ): PhoneGraph {
     val http = OkHttpClient()
     val clock = SystemClock()
-    val secrets = MemorySecretStore()
     if (openRouter != null && openRouter.secret.isNotEmpty()) {
         secrets.storeOpenRouterKey(openRouter)
     }
@@ -137,7 +138,7 @@ fun livePhoneGraph(
         intervals = storedIntervals?.let { IntervalsRestClient(it, clock, http) }
             ?: UnconnectedIntervalsClient(),
         transport = OpenRouterTransport(
-            apiKey = secrets.openRouterKey() ?: OpenRouterKey(""),
+            bearer = ChatBearer { secrets.openRouterKey() ?: OpenRouterKey("") },
             http = http,
         ),
         newIntervals = { IntervalsRestClient(it, clock, http) },

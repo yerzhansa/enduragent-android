@@ -7,5 +7,6 @@ build/
 **/build/
 .idea/
 local.properties
+LEARNINGS.md
 *.iml
 

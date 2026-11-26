@@ -19,7 +19,14 @@ data class PackCatalog(
 @JvmInline
 value class CreditBalance(val credits: Credits)
 
-enum class GrantAbsence { NoPlayIntegrityWorkerRoute }
+enum class GrantAbsence {
+    NoPlayIntegrityWorkerRoute,
+    PlayIntegrityUnavailable,
+    PlayIntegrityRejected,
+    WorkerUnavailable,
+    AlreadyGranted,
+    Banned,
+}
 
 sealed interface StarterGrant {
     data object Checking : StarterGrant
